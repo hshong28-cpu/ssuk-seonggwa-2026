@@ -605,6 +605,49 @@ body.remote .conn.bad i{background:#FF7655}
 .copyDemo[data-step="4"] .cd-paste .cd-img{display:block}
 @keyframes cdType{to{max-width:100%}}
 
+
+/* 간단 폰 화면: 대본 최대, 버튼 작게 */
+.tbar{padding:5px 8px!important;gap:6px!important}
+.timer{font-size:15px!important;padding:4px 8px!important}
+.tbtn{font-size:13px!important;padding:5px 9px!important}
+.row2{display:none!important}
+#livebar{display:none!important}
+.cur .cnum{font-size:12px;padding:2px 7px}
+.tools{display:flex;flex-wrap:wrap;gap:5px;padding:6px 8px 0;flex:0 0 auto;align-items:center}
+.tools .mrow{display:flex;gap:4px;padding:0!important;background:none!important;flex:0 0 auto}
+.tools .mrow button,.tools .pn,.tools .fz button{height:34px!important;width:auto!important;min-width:0;padding:0 7px;white-space:nowrap;flex:0 0 auto!important;overflow:visible;border-radius:9px!important;border:1.5px solid var(--sand)!important;background:#fff;color:var(--ink);font-size:13px!important;font-weight:800}
+.tools .mrow button.act{background:var(--ink)!important;color:#fff!important;border-color:var(--ink)!important}
+.tools .pn.act{background:var(--terra)!important;color:#fff!important;border-color:var(--terra)!important}
+.tools .fz{display:flex;gap:4px;margin-left:auto}
+.tools .ctx{display:contents!important}
+.tools .ctx .zrow{display:contents!important}
+.tools .ctx .zrow button,.tools .ctx>button{flex:0 0 auto!important;min-height:0!important;height:34px!important;padding:0 7px;white-space:nowrap;border-radius:9px!important;font-size:13px!important;border-width:1.5px!important}
+.tools .ctx .zlv{font-size:13px!important;flex:0 0 auto!important;align-self:center}
+.tools .ctx .hint{display:none!important}
+.tools .ctx>span{flex:0 0 auto;font-size:12px}
+.script{margin:6px 8px!important;padding:12px 14px 24px!important}
+.lvrow{padding:5px 8px!important}
+.lvrow button{height:46px!important;font-size:18px!important;border-radius:12px!important}
+.lvrow.isl button{height:34px!important;font-size:14px!important;box-shadow:none!important}
+.bbar{padding:6px 8px calc(6px + env(safe-area-inset-bottom))!important;gap:6px!important}
+.bbar button{height:52px!important;font-size:19px!important;border-radius:12px!important}
+.bbar .pv{flex:1}.bbar .nx{flex:1.6}
+@media (orientation:portrait),(max-width:699px){.cur{width:min(calc(100% - 16px),calc(24vh * 16 / 9));align-self:center;margin:6px auto 0!important}}
+
+/* 최소 폰 화면 v2 */
+.tbar{flex-wrap:nowrap;overflow:hidden}
+.tbar .pn.act{background:var(--terra)!important;color:#fff!important}
+.tbar .lvrow{display:flex!important;margin-left:auto;padding:0!important;background:none!important;flex:0 0 auto}
+.tbar .lvrow button{height:32px!important;padding:0 12px!important;font-size:14px!important;border-radius:9px!important;box-shadow:none!important;flex:0 0 auto;white-space:nowrap}
+.tbar .lvrow.ids .startb{animation:pulseS 1.6s ease-in-out infinite}
+@keyframes pulseS{0%,100%{box-shadow:0 0 0 0 rgba(255,118,85,.7)!important}50%{box-shadow:0 0 0 6px rgba(255,118,85,0)}}
+.cur{position:relative}
+.cur .ov{position:absolute;top:50%;transform:translateY(-50%);z-index:40;width:38px;height:60px;border:0;border-radius:10px;background:rgba(7,55,79,.45);color:#fff;font-size:22px;font-weight:900;display:flex;align-items:center;justify-content:center}
+.cur .ov.pv{left:6px}.cur .ov.nx{right:6px;background:rgba(255,118,85,.75)}
+.cur .ov:disabled{opacity:.25}
+.cur .ov:active{transform:translateY(-50%) scale(.92)}
+.tools .ctx .zrow button[data-zl="tool"]{order:0}
+@media (orientation:portrait),(max-width:699px){.cur{width:min(calc(100% - 16px),calc(30vh * 16 / 9))!important}}
 </style>
 </head>
 <body>
@@ -896,17 +939,15 @@ function gate(){
 function teacherMain(){
   const root=$('#root');
   root.innerHTML=`<div class="tp">
-  <div class="tbar"><div class="conn" id="conn" title="연결" aria-label="연결"><i></i></div><button class="timer" id="timer">00:00</button><button class="tbtn" id="treset" aria-label="시간 초기화">↺</button><button class="tbtn" id="menuT">☰ 목록</button></div>
+  <div class="tbar"><div class="conn" id="conn" title="연결" aria-label="연결"><i></i></div><button class="timer" id="timer">00:00</button><button class="tbtn" id="treset" aria-label="시간 초기화">↺</button><button class="tbtn pn" id="pen">✏️ 펜</button><button class="tbtn" id="menuT" aria-label="목록">☰</button><span class="lvrow" id="lrow"></span></div>
   <div class="tmain"><div class="tleft">
-   <div class="cur" id="cur"><div class="cnum" id="num"></div><div class="wrap" id="curwrap"></div></div>
-   <div class="row2"><div class="thumb"><div class="wrap" id="nxtwrap"></div></div><div class="nxt" id="nxt"></div><div class="fz"><button id="fm" aria-label="글씨 작게">가−</button><button id="fp" aria-label="글씨 크게">가+</button></div></div>
-   <div class="ctx" id="ctx"></div>
+   <div class="cur" id="cur"><div class="cnum" id="num"></div><div class="wrap" id="curwrap"></div><button class="ov pv" id="prev" aria-label="이전">◀</button><button class="ov nx" id="next" aria-label="다음">▶</button></div>
+   <div class="row2"><div class="thumb"><div class="wrap" id="nxtwrap"></div></div><div class="nxt" id="nxt"></div></div>
+   <div class="tools"><div class="mrow" id="mrow"><button data-m="slide">슬라이드</button><button data-m="board">판서</button><button data-m="wait">대기</button></div><div class="fz"><button id="fm" aria-label="글씨 작게">가−</button><button id="fp" aria-label="글씨 크게">가+</button></div><div class="ctx" id="ctx"></div></div>
   </div>
   <div class="script" id="script"></div></div>
   <div class="penbar" id="penbar"></div>
-  <div class="mrow" id="mrow"><button data-m="slide">🖼 슬라이드</button><button data-m="board">✏️ 빈 판서</button><button data-m="wait">⏳ 대기 화면</button></div>
-  <div id="livebar"></div><div class="lvrow" id="lrow"></div>
-  <div class="bbar"><button class="pv" id="prev">◀ 이전</button><button class="pn" id="pen">✏️<br>펜</button><button class="nx" id="next">다음 ▶</button></div>
+  <div id="livebar"></div>
   </div>
   <div class="sheet" id="sheet"><div class="in" id="sheetin"></div></div>`;
   const curwrap=$('#curwrap'),nxtwrap=$('#nxtwrap');
