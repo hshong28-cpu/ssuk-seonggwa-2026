@@ -6,7 +6,8 @@
 <meta name="theme-color" content="#07374F">
 <meta name="robots" content="noindex">
 <title>가르치러 갔지만, 저도 배웠습니다 · 쑥쌤 성과공유회</title>
-<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css">
+<link rel="preload" href="fonts/Pretendard-Black.woff2" as="font" type="font/woff2" crossorigin><link rel="preload" href="fonts/Pretendard-ExtraBold.woff2" as="font" type="font/woff2" crossorigin><link rel="preload" href="fonts/Pretendard-Bold.woff2" as="font" type="font/woff2" crossorigin>
+<style>@font-face{font-family:Pretendard;font-weight:400;font-display:block;src:url(fonts/Pretendard-Regular.woff2) format('woff2')}@font-face{font-family:Pretendard;font-weight:500;font-display:block;src:url(fonts/Pretendard-Medium.woff2) format('woff2')}@font-face{font-family:Pretendard;font-weight:600;font-display:block;src:url(fonts/Pretendard-SemiBold.woff2) format('woff2')}@font-face{font-family:Pretendard;font-weight:700;font-display:block;src:url(fonts/Pretendard-Bold.woff2) format('woff2')}@font-face{font-family:Pretendard;font-weight:800;font-display:block;src:url(fonts/Pretendard-ExtraBold.woff2) format('woff2')}@font-face{font-family:Pretendard;font-weight:900;font-display:block;src:url(fonts/Pretendard-Black.woff2) format('woff2')}</style>
 <style>
 html,body{word-break:keep-all;overflow-wrap:break-word;line-break:strict}
 
@@ -1035,6 +1036,33 @@ function teacherMain(){
   window.__tview=()=>({i:st.i,demo:st.demo,live:st.live,mode:st.mode,online,hasScript:!!(document.getElementById('script')&&document.getElementById('script').innerText.length>20),hasGate:!!document.getElementById('pass'),hasStart:!!document.getElementById('startb')||!!document.getElementById('endb')});
 }
 if(ROLE==='teacher')teacher();else display();
+})();
+</script>
+
+<script>
+/* 줄 고정: <br>로 나눈 큰 문장은 줄마다 한 줄로 유지하고, 넘치면 글씨를 줄여 맞춤 */
+(function(){
+  function fit(root){
+    if(!root) return;
+    root.querySelectorAll('p,h1,h2,h3,blockquote,.big,.q').forEach(function(el){
+      if(!el.querySelector('br')) return;
+      if(el.dataset.fs0===undefined){
+        var fs=parseFloat(getComputedStyle(el).fontSize); if(fs<22) return;
+        el.dataset.fs0=fs;
+      }
+      var base=parseFloat(el.dataset.fs0);
+      el.style.whiteSpace='nowrap'; el.style.fontSize=base+'px';
+      var w=el.clientWidth; if(!w) return;
+      var f=base, n=0;
+      while(el.scrollWidth>w+1 && f>base*0.6 && n<40){ f-=1; el.style.fontSize=f+'px'; n++; }
+    });
+  }
+  function run(){ document.querySelectorAll('.slide.active,#zoomHolder').forEach(fit); }
+  var t=null; function later(){ clearTimeout(t); t=setTimeout(run,30); }
+  window.addEventListener('load',run); window.addEventListener('resize',later);
+  if(document.fonts&&document.fonts.ready) document.fonts.ready.then(run);
+  new MutationObserver(later).observe(document.body,{subtree:true,childList:true,attributes:true,attributeFilter:['class']});
+  setTimeout(run,800);
 })();
 </script>
 </body>
