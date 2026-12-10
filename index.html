@@ -804,6 +804,8 @@ const DEMO_N=4;const IS_DEMO=i=>!!(SL[i]&&/data-demo="(copy|split)"/.test(SL[i].
 function load(){try{const s=JSON.parse(localStorage.getItem(LS+'state')||'null');if(s&&typeof s.i==='number')st=Object.assign(st,s)}catch(e){}}
 let saveT=0;function save(){clearTimeout(saveT);saveT=setTimeout(()=>{try{localStorage.setItem(LS+'state',JSON.stringify(st))}catch(e){}},300)}
 load();st.i=Math.max(0,Math.min(N-1,st.i|0));if(ROLE==='display'){st.live=false;st.zl=null}
+// 제어권: 강사 휴대폰은 '발표 시작'을 눌러야만 큰 화면을 움직입니다. 새로 열면 항상 제어권 없음(자유 보기)에서 시작하고, 발표 중 실수로 새로고침한 경우에만(2분 이내) 제어권을 유지합니다.
+if(ROLE==='teacher'){let la=0;try{la=+localStorage.getItem(LS+'liveAt')||0}catch(e){}if(st.live&&Date.now()-la>120000){st.live=false}}
 window.__st=()=>st;window.__sb=()=>sb;
 
 // ---------- sync (서명 방식) ----------
@@ -1190,7 +1192,7 @@ function teacherMain(){
   $('#prev').onclick=()=>step(-1);$('#next').onclick=()=>step(1);
   $('#mrow').addEventListener('click',e=>{const b=e.target.closest('button');if(b)setMode(b.dataset.m)});
   $('#lrow').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
-    if(b.id==='startb'){st.live=true;save();send('live',{on:true});send('full',{s:full(),echo:pend.splice(0)});chrome()}
+    if(b.id==='startb'){st.live=true;try{localStorage.setItem(LS+'liveAt',String(Date.now()))}catch(e){}save();send('live',{on:true});send('full',{s:full(),echo:pend.splice(0)});chrome()}
     else if(b.id==='endb'){if(!endArm){endArm=1;chrome();setTimeout(()=>{endArm=0;chrome()},3000)}else{endArm=0;st.live=false;save();send('live',{on:false});chrome()}}});
   const setFs=d=>{fs=Math.max(16,Math.min(44,fs+d));localStorage.setItem('ssuk_sg26_fs',fs);$('#script').style.fontSize=fs+'px'};
   $('#fm').onclick=()=>setFs(-2);$('#fp').onclick=()=>setFs(2);
@@ -1241,7 +1243,7 @@ function teacherMain(){
   connect(onHello,(c,b)=>{connDot();if(c.display>(b.display||0)){flushHello();send('full',{s:full(),echo:pend.splice(0)})}},()=>{flushSend();flushHello();send('full',{s:full(),echo:pend.slice()});connDot()});
   autoReconnect();
   setInterval(connDot,1000);
-  setInterval(()=>send('hb'),4000);
+  setInterval(()=>{send('hb');if(st.live){try{localStorage.setItem(LS+'liveAt',String(Date.now()))}catch(e){}}},4000);
   window.__tview=()=>({film:st.film,fsc:st.fsc,i:st.i,demo:st.demo,live:st.live,mode:st.mode,online,hasScript:!!(document.getElementById('script')&&document.getElementById('script').innerText.length>20),hasGate:!!document.getElementById('pass'),hasStart:!!document.getElementById('startb')||!!document.getElementById('endb')});
 }
 if(ROLE==='teacher')teacher();else display();
